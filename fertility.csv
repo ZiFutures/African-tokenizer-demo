@@ -1,0 +1,71 @@
+lang,tokenizer,tokens,chars_per_token,bytes_per_token,tokens_per_word
+sw,BPE (ours),246820,4.053,4.081,1.609
+sw,BPE same size,237305,4.216,4.245,1.547
+sw,SuperBPE (ours),221730,4.512,4.543,1.446
+sw,Bangweulu (winner),342601,2.92,2.94,2.234
+sw,GPT-4o (o200k),287091,3.485,3.509,1.872
+zu,BPE (ours),238650,4.224,4.234,2.119
+zu,BPE same size,228300,4.415,4.426,2.027
+zu,SuperBPE (ours),224365,4.493,4.504,1.992
+zu,Bangweulu (winner),348939,2.889,2.896,3.098
+zu,GPT-4o (o200k),308010,3.273,3.281,2.735
+yo,BPE (ours),273793,3.663,4.356,1.345
+yo,BPE same size,266775,3.759,4.471,1.311
+yo,SuperBPE (ours),231914,4.324,5.143,1.14
+yo,Bangweulu (winner),416821,2.406,2.861,2.048
+yo,GPT-4o (o200k),328854,3.049,3.627,1.616
+ig,BPE (ours),252804,3.96,4.703,1.348
+ig,BPE same size,245778,4.074,4.837,1.31
+ig,SuperBPE (ours),215114,4.654,5.527,1.147
+ig,Bangweulu (winner),355083,2.82,3.348,1.893
+ig,GPT-4o (o200k),316935,3.159,3.751,1.69
+ha,BPE (ours),249020,4.024,4.062,1.397
+ha,BPE same size,241197,4.155,4.194,1.353
+ha,SuperBPE (ours),217803,4.601,4.644,1.222
+ha,Bangweulu (winner),371195,2.7,2.725,2.082
+ha,GPT-4o (o200k),293951,3.409,3.441,1.649
+am,BPE (ours),379940,2.637,6.632,1.973
+am,BPE same size,362831,2.761,6.945,1.884
+am,SuperBPE (ours),364795,2.747,6.908,1.895
+am,Bangweulu (winner),934730,1.072,2.696,4.855
+am,GPT-4o (o200k),1723420,0.581,1.462,8.951
+so,BPE (ours),247713,4.042,4.065,1.627
+so,BPE same size,238576,4.197,4.22,1.567
+so,SuperBPE (ours),223364,4.483,4.508,1.467
+so,Bangweulu (winner),375749,2.665,2.68,2.468
+so,GPT-4o (o200k),290592,3.446,3.465,1.909
+wo,BPE (ours),320581,3.124,3.263,1.732
+wo,BPE same size,310296,3.228,3.371,1.676
+wo,SuperBPE (ours),298287,3.358,3.507,1.611
+wo,Bangweulu (winner),563368,1.778,1.857,3.043
+wo,GPT-4o (o200k),367091,2.728,2.85,1.983
+xh,BPE (ours),250234,3.999,4.016,2.09
+xh,BPE same size,239990,4.17,4.188,2.004
+xh,SuperBPE (ours),233031,4.294,4.313,1.946
+xh,Bangweulu (winner),384488,2.603,2.614,3.211
+xh,GPT-4o (o200k),307047,3.259,3.273,2.564
+st,BPE (ours),253966,3.994,4.016,1.363
+st,BPE same size,246458,4.116,4.138,1.323
+st,SuperBPE (ours),205274,4.942,4.969,1.102
+st,Bangweulu (winner),437245,2.32,2.333,2.347
+st,GPT-4o (o200k),312101,3.25,3.268,1.675
+tn,BPE (ours),269951,3.768,3.794,1.393
+tn,BPE same size,262874,3.869,3.896,1.356
+tn,SuperBPE (ours),216786,4.692,4.724,1.118
+tn,Bangweulu (winner),447927,2.271,2.286,2.311
+tn,GPT-4o (o200k),322268,3.156,3.178,1.662
+af,BPE (ours),274202,3.658,3.695,1.634
+af,BPE same size,264911,3.786,3.824,1.579
+af,SuperBPE (ours),243871,4.112,4.154,1.454
+af,Bangweulu (winner),432044,2.321,2.345,2.575
+af,GPT-4o (o200k),280690,3.573,3.609,1.673
+rw,BPE (ours),241926,4.139,4.221,1.732
+rw,BPE same size,233130,4.295,4.381,1.669
+rw,SuperBPE (ours),221860,4.513,4.603,1.589
+rw,Bangweulu (winner),575502,1.74,1.775,4.121
+rw,GPT-4o (o200k),305330,3.279,3.345,2.186
+ny,BPE (ours),234291,4.306,4.369,1.776
+ny,BPE same size,225228,4.48,4.544,1.707
+ny,SuperBPE (ours),214163,4.711,4.779,1.623
+ny,Bangweulu (winner),418323,2.412,2.447,3.171
+ny,GPT-4o (o200k),297549,3.391,3.44,2.255

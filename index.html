@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How AI reads African languages</title>
+<style>
+  :root { --ink:#14213d; --muted:#5b6478; --accent:#2a9db5; --bg:#f6f8fb; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); }
+  body { margin: 0; background: var(--bg); }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { margin: 0 0 4px; font-size: 28px; }
+  .lead { color: var(--muted); margin: 0 0 20px; }
+  .panel { background: white; border-radius: 14px; padding: 18px; margin: 16px 0; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 18px; padding: 12px; border: 1px solid #cbd5e1; border-radius: 10px; }
+  .samples { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+  .samples button { border: 1px solid #cbd5e1; background: white; border-radius: 999px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 14px; }
+  .samples button:hover { border-color: var(--accent); }
+  .tokens { display: flex; flex-wrap: wrap; gap: 3px; margin: 12px 0; font-size: 18px; line-height: 1.9; }
+  .tok { padding: 1px 4px; border-radius: 5px; white-space: pre; border: 1px solid rgba(0,0,0,.08); }
+  .tok.unk { background: #fde2e1 !important; border-color: #b3261e; }
+  .stats { display: flex; gap: 12px; flex-wrap: wrap; }
+  .stat { background: var(--bg); border-radius: 10px; padding: 10px 14px; min-width: 120px; }
+  .stat b { display: block; font-size: 24px; }
+  .stat span { font-size: 13px; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #eef0f4; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .bar { height: 8px; background: var(--accent); border-radius: 4px; }
+  .muted { color: var(--muted); } .small { font-size: 13px; }
+  #status { font-size: 14px; color: var(--muted); }
+  footer { font-size: 13px; color: var(--muted); margin-top: 24px; }
+  .tk-row { margin: 14px 0 6px; }
+  .tk-row h3 { margin: 0; font-size: 15px; }
+  .tk-row .sum { font-size: 13px; color: var(--muted); }
+  .win { font-weight: 700; color: #2e7d32; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>How AI reads African languages</h1>
+  <p class="lead">AI does not read words. It reads <b>tokens</b>, small pieces of text. Fewer pieces means cheaper, faster and usually better understanding. Type anything and see how the ZiFutures tokenizer splits it.</p>
+
+  <div class="panel">
+    <textarea id="input" rows="3" placeholder="Type in any language…"></textarea>
+    <div class="samples" id="samples"></div>
+    <p id="status">Loading the tokenizers…</p>
+    <div id="rows" aria-live="polite"></div>
+    <div class="stats">
+      <div class="stat"><b id="sChars">0</b><span>letters and spaces</span></div>
+      <div class="stat"><b id="sWords">0</b><span>words</span></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2 style="margin-top:0">Same idea, different languages</h2>
+    <p class="muted small">Tokens needed for each sample sentence (fewer is better). Characters per token in brackets (higher is better).</p>
+    <table id="compare"><thead></thead><tbody></tbody></table>
+  </div>
+
+  <div class="panel small">
+    <h3 style="margin-top:0">Why this matters</h3>
+    <p>Many popular AI tools were trained mostly on English. When they meet isiZulu, Chichewa or Yoruba they can break words into many tiny pieces. That makes answers cost more, fit less text, and understand less. Tokenizers trained on African languages keep common words, word-parts and even short phrases whole.</p>
+    <p>For a safety app used by young people in Johannesburg, this is the difference between an AI that understands how they actually write, mixing isiZulu, Sesotho and English, and one that doesn't.</p>
+  </div>
+
+  <footer>
+    <b>ZiFutures SuperBPE</b> by Zione Kamtambe. Trained on 14 African languages, 50,000 tokens.
+    Code and method: <a href="https://github.com/ZiFutures/superbpe-african-tokenizer">github.com/ZiFutures/superbpe-african-tokenizer</a>.
+    Encoding uses a shortest-path method we learned from Team Bangweulu's competition-winning tokenizer. Nothing you type leaves this page.
+  </footer>
+</div>
+
+<script src="tokenizer.js"></script>
+<script>
+const SAMPLES = [
+  ["English", "Good morning, how are you today?"],
+  ["isiZulu", "Sawubona, unjani namuhla?"],
+  ["isiZulu 2", "Ngiyabonga kakhulu ngosizo lwakho."],
+  ["isiXhosa", "Molo, unjani namhlanje?"],
+  ["Afrikaans", "Goeie môre, hoe gaan dit met jou vandag?"],
+  ["Sesotho", "Dumela, o phela jwang?"],
+  ["Setswana", "Dumela, o tsogile jang?"],
+  ["Chichewa", "Mwadzuka bwanji, mzanga?"],
+  ["Kinyarwanda", "Mwaramutse, amakuru yawe?"],
+  ["Kiswahili", "Habari za asubuhi, rafiki yangu."],
+  ["Yoruba", "Ẹ káàárọ̀, ṣé dáadáa ni?"],
+  ["Hausa", "Ina kwana, yaya lafiya?"],
+  ["Amharic", "ሰላም፣ እንዴት ነህ?"],
+  ["Mixed (Joburg)", "Eish, this data is too expensive, ngizothenga more kusasa."],
+];
+// The ZiFutures tokenizer: outputs/tokenizers/superbpe/vocab.json from scripts/run_full.py (14 languages).
+const TOKENIZERS = [
+  { name: "ZiFutures SuperBPE", urls: ["zifutures-tokenizer.json"] },
+];
+const COLOURS = ["#dbeafe", "#dcfce7", "#fef3c7", "#fce7f3", "#ede9fe", "#ccfbf1", "#ffedd5"];
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const nChars = (t) => [...t.normalize("NFC")].length;
+let toks = [];
+
+async function load(t) {
+  for (const url of t.urls) {
+    try { const r = await fetch(url); if (r.ok) return Tokenizer.fromJSON(await r.json(), t.name); } catch {}
+  }
+  return null;
+}
+
+function render() {
+  const text = $("input").value;
+  const chars = nChars(text);
+  const results = toks.map((tk) => ({ tk, tokens: text ? tk.encode(text) : [] }));
+  const best = Math.min(...results.map((r) => r.tokens.length));
+  $("rows").innerHTML = "";
+  for (const { tk, tokens } of results) {
+    const row = document.createElement("div");
+    row.className = "tk-row";
+    const ratio = tokens.length ? (chars / tokens.length).toFixed(2) : "–";
+    row.innerHTML = `<h3>${esc(tk.name)}</h3><p class="sum"><span class="${text && tokens.length === best && results.length > 1 ? "win" : ""}">${tokens.length} tokens</span> · ${ratio} characters per token</p>`;
+    const box = document.createElement("div");
+    box.className = "tokens";
+    tokens.forEach((t, i) => {
+      const s = document.createElement("span");
+      s.className = "tok" + (t.unknown ? " unk" : "");
+      s.style.background = COLOURS[i % COLOURS.length];
+      s.textContent = t.surface.replace(/ /g, "·");
+      s.title = t.unknown ? "Not in the vocabulary" : "Token #" + t.id;
+      box.appendChild(s);
+    });
+    row.appendChild(box);
+    $("rows").appendChild(row);
+  }
+  $("sChars").textContent = chars;
+  $("sWords").textContent = text.trim() ? text.trim().split(/\s+/).length : 0;
+}
+
+function compare() {
+  document.querySelector("#compare thead").innerHTML =
+    `<tr><th>Language</th><th>Sentence</th>${toks.map((t) => `<th class="num">${esc(t.name)}</th>`).join("")}</tr>`;
+  document.querySelector("#compare tbody").innerHTML = SAMPLES.map(([lang, s]) => {
+    const counts = toks.map((t) => t.encode(s).length);
+    const best = Math.min(...counts);
+    return `<tr><td>${lang}</td><td>${esc(s)}</td>${counts.map((n) =>
+      `<td class="num"><span class="${counts.length > 1 && n === best ? "win" : ""}">${n}</span> <span class="muted">(${(nChars(s) / n).toFixed(2)})</span></td>`).join("")}</tr>`;
+  }).join("");
+}
+
+(async () => {
+  SAMPLES.forEach(([lang, s]) => {
+    const b = document.createElement("button");
+    b.textContent = lang;
+    b.onclick = () => { $("input").value = s; render(); };
+    $("samples").appendChild(b);
+  });
+  toks = (await Promise.all(TOKENIZERS.map(load))).filter(Boolean);
+  if (!toks.length) {
+    $("status").textContent = "The tokenizer file is missing: put zifutures-tokenizer.json (outputs/tokenizers/superbpe/vocab.json) next to this page.";
+    return;
+  }
+  $("status").textContent = "Each coloured box is one token. · marks a space.";
+  $("input").addEventListener("input", render);
+  $("input").value = SAMPLES[1][1];
+  render(); compare();
+})();
+</script>
+</body>
+</html>
