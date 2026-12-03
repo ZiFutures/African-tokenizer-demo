@@ -1,11 +1,11 @@
-// Shortest-path tokenizer for the browser: finds the fewest vocabulary tokens that spell the text
-// (dynamic programming over a trie). The same encoder is used for every vocabulary on the page,
-// so differences come from the vocabularies. Approach learned from Team Bangweulu's winning tokenizer.
+// ZFutures African Tokenizer: shortest-path encoder for the browser.
+// Finds the fewest vocabulary tokens that spell the text (dynamic programming over a trie).
+// Runs entirely in the browser: nothing typed is sent anywhere.
 //
 // Two vocabulary styles:
-//  - ZiFutures export: {token_to_id, prepend_space: true}. Words start with a space; raw Unicode letters.
-//  - Bangweulu: flat {token: id}; non-ASCII letters written as markers like "[U+00F4 LATIN SMALL LETTER O ...]".
-//    We learn those markers from the vocabulary itself and turn typed text into the same form.
+//  - ZFutures export: {token_to_id, prepend_space: true}. Words start with a space; raw Unicode letters.
+//  - Flat {token: id} vocabularies that write non-ASCII letters as markers like "[U+00F4 LATIN SMALL LETTER O ...]".
+//    The markers are learned from the vocabulary itself and typed text is turned into the same form.
 
 const MARKER = /\[U\+([0-9A-F]{4,6}) [^\]]+\]/g;
 const UNKNOWN = "�";

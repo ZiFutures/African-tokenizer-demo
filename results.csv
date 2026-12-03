@@ -1,0 +1,57 @@
+language,tokenizer,tokens,chars_per_token,bytes_per_token,tokens_per_word
+sw,"Plain BPE, stage 1 (40,000)",246820,4.053,4.081,1.609
+sw,"Plain BPE, same size (50,000)",237305,4.216,4.245,1.547
+sw,ZFutures SuperBPE,221730,4.512,4.543,1.446
+sw,GPT-4o tokenizer (o200k),287091,3.485,3.509,1.872
+zu,"Plain BPE, stage 1 (40,000)",238650,4.224,4.234,2.119
+zu,"Plain BPE, same size (50,000)",228300,4.415,4.426,2.027
+zu,ZFutures SuperBPE,224365,4.493,4.504,1.992
+zu,GPT-4o tokenizer (o200k),308010,3.273,3.281,2.735
+yo,"Plain BPE, stage 1 (40,000)",273793,3.663,4.356,1.345
+yo,"Plain BPE, same size (50,000)",266775,3.759,4.471,1.311
+yo,ZFutures SuperBPE,231914,4.324,5.143,1.14
+yo,GPT-4o tokenizer (o200k),328854,3.049,3.627,1.616
+ig,"Plain BPE, stage 1 (40,000)",252804,3.96,4.703,1.348
+ig,"Plain BPE, same size (50,000)",245778,4.074,4.837,1.31
+ig,ZFutures SuperBPE,215114,4.654,5.527,1.147
+ig,GPT-4o tokenizer (o200k),316935,3.159,3.751,1.69
+ha,"Plain BPE, stage 1 (40,000)",249020,4.024,4.062,1.397
+ha,"Plain BPE, same size (50,000)",241197,4.155,4.194,1.353
+ha,ZFutures SuperBPE,217803,4.601,4.644,1.222
+ha,GPT-4o tokenizer (o200k),293951,3.409,3.441,1.649
+am,"Plain BPE, stage 1 (40,000)",379940,2.637,6.632,1.973
+am,"Plain BPE, same size (50,000)",362831,2.761,6.945,1.884
+am,ZFutures SuperBPE,364795,2.747,6.908,1.895
+am,GPT-4o tokenizer (o200k),1723420,0.581,1.462,8.951
+so,"Plain BPE, stage 1 (40,000)",247713,4.042,4.065,1.627
+so,"Plain BPE, same size (50,000)",238576,4.197,4.22,1.567
+so,ZFutures SuperBPE,223364,4.483,4.508,1.467
+so,GPT-4o tokenizer (o200k),290592,3.446,3.465,1.909
+wo,"Plain BPE, stage 1 (40,000)",320581,3.124,3.263,1.732
+wo,"Plain BPE, same size (50,000)",310296,3.228,3.371,1.676
+wo,ZFutures SuperBPE,298287,3.358,3.507,1.611
+wo,GPT-4o tokenizer (o200k),367091,2.728,2.85,1.983
+xh,"Plain BPE, stage 1 (40,000)",250234,3.999,4.016,2.09
+xh,"Plain BPE, same size (50,000)",239990,4.17,4.188,2.004
+xh,ZFutures SuperBPE,233031,4.294,4.313,1.946
+xh,GPT-4o tokenizer (o200k),307047,3.259,3.273,2.564
+st,"Plain BPE, stage 1 (40,000)",253966,3.994,4.016,1.363
+st,"Plain BPE, same size (50,000)",246458,4.116,4.138,1.323
+st,ZFutures SuperBPE,205274,4.942,4.969,1.102
+st,GPT-4o tokenizer (o200k),312101,3.25,3.268,1.675
+tn,"Plain BPE, stage 1 (40,000)",269951,3.768,3.794,1.393
+tn,"Plain BPE, same size (50,000)",262874,3.869,3.896,1.356
+tn,ZFutures SuperBPE,216786,4.692,4.724,1.118
+tn,GPT-4o tokenizer (o200k),322268,3.156,3.178,1.662
+af,"Plain BPE, stage 1 (40,000)",274202,3.658,3.695,1.634
+af,"Plain BPE, same size (50,000)",264911,3.786,3.824,1.579
+af,ZFutures SuperBPE,243871,4.112,4.154,1.454
+af,GPT-4o tokenizer (o200k),280690,3.573,3.609,1.673
+rw,"Plain BPE, stage 1 (40,000)",241926,4.139,4.221,1.732
+rw,"Plain BPE, same size (50,000)",233130,4.295,4.381,1.669
+rw,ZFutures SuperBPE,221860,4.513,4.603,1.589
+rw,GPT-4o tokenizer (o200k),305330,3.279,3.345,2.186
+ny,"Plain BPE, stage 1 (40,000)",234291,4.306,4.369,1.776
+ny,"Plain BPE, same size (50,000)",225228,4.48,4.544,1.707
+ny,ZFutures SuperBPE,214163,4.711,4.779,1.623
+ny,GPT-4o tokenizer (o200k),297549,3.391,3.44,2.255

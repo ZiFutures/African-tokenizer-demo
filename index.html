@@ -3,163 +3,394 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How AI reads African languages</title>
+<title>ZFutures African Tokenizer | AI that reads African languages</title>
+<meta name="description" content="A tokenizer built by ZFutures for 14 African languages. A median of 27% fewer tokens than GPT-4o's tokenizer, and 79% fewer for Amharic. Try it in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 40 40' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='40' height='40' rx='8' fill='%23050508'/%3E%3Cpath d='M8 10 L32 10 L8 30 L32 30' stroke='%2363B3ED' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root { --ink:#14213d; --muted:#5b6478; --accent:#2a9db5; --bg:#f6f8fb; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); }
-  body { margin: 0; background: var(--bg); }
-  .wrap { max-width: 860px; margin: 0 auto; padding: 24px 16px 60px; }
-  h1 { margin: 0 0 4px; font-size: 28px; }
-  .lead { color: var(--muted); margin: 0 0 20px; }
-  .panel { background: white; border-radius: 14px; padding: 18px; margin: 16px 0; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
-  textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 18px; padding: 12px; border: 1px solid #cbd5e1; border-radius: 10px; }
-  .samples { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
-  .samples button { border: 1px solid #cbd5e1; background: white; border-radius: 999px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 14px; }
-  .samples button:hover { border-color: var(--accent); }
-  .tokens { display: flex; flex-wrap: wrap; gap: 3px; margin: 12px 0; font-size: 18px; line-height: 1.9; }
-  .tok { padding: 1px 4px; border-radius: 5px; white-space: pre; border: 1px solid rgba(0,0,0,.08); }
-  .tok.unk { background: #fde2e1 !important; border-color: #b3261e; }
-  .stats { display: flex; gap: 12px; flex-wrap: wrap; }
-  .stat { background: var(--bg); border-radius: 10px; padding: 10px 14px; min-width: 120px; }
-  .stat b { display: block; font-size: 24px; }
-  .stat span { font-size: 13px; color: var(--muted); }
-  table { width: 100%; border-collapse: collapse; font-size: 15px; }
-  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #eef0f4; }
-  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-  .bar { height: 8px; background: var(--accent); border-radius: 4px; }
-  .muted { color: var(--muted); } .small { font-size: 13px; }
-  #status { font-size: 14px; color: var(--muted); }
-  footer { font-size: 13px; color: var(--muted); margin-top: 24px; }
-  .tk-row { margin: 14px 0 6px; }
-  .tk-row h3 { margin: 0; font-size: 15px; }
-  .tk-row .sum { font-size: 13px; color: var(--muted); }
-  .win { font-weight: 700; color: #2e7d32; }
+:root {
+  --void:#050508; --deep:#0C0D14; --surface:#12131E; --surface-2:#1A1C2E;
+  --border:rgba(255,255,255,.08); --border-active:rgba(99,179,237,.4);
+  --white:#fff; --white-70:rgba(255,255,255,.7); --white-40:rgba(255,255,255,.4);
+  --electric:#63B3ED; --electric-dim:rgba(99,179,237,.15); --electric-glow:rgba(99,179,237,.06);
+  --amber:#F6AD55; --amber-dim:rgba(246,173,85,.12); --success:#68D391;
+  --serif:"DM Serif Display", Georgia, serif; --sans:"DM Sans", system-ui, sans-serif;
+}
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; }
+body { background:var(--void); color:var(--white); font-family:var(--sans); font-size:16px; line-height:1.6; -webkit-font-smoothing:antialiased; }
+a { color:var(--electric); text-decoration:none; }
+a:hover { text-decoration:underline; }
+.wrap { max-width:1120px; margin:0 auto; padding:0 24px; }
+.eyebrow { display:inline-flex; align-items:center; gap:10px; font-size:12px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--electric); border:1px solid var(--border-active); background:var(--electric-glow); padding:7px 14px; border-radius:6px; }
+.eyebrow::before { content:""; width:6px; height:6px; border-radius:50%; background:var(--electric); }
+h1,h2 { font-family:var(--serif); font-weight:400; letter-spacing:-.01em; line-height:1.05; }
+h2 { font-size:clamp(32px,4.4vw,48px); margin:18px 0 14px; }
+h2 em, h1 em { font-style:italic; color:var(--electric); }
+.lead { color:var(--white-70); font-size:18px; max-width:660px; }
+section { padding:96px 0; border-top:1px solid var(--border); }
+
+/* Nav */
+nav { position:sticky; top:0; z-index:10; background:rgba(5,5,8,.9); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); }
+.nav-inner { display:flex; align-items:center; justify-content:space-between; height:72px; }
+.logo { display:flex; align-items:center; gap:12px; color:var(--white); }
+.logo:hover { text-decoration:none; }
+.logo svg { width:32px; height:32px; flex:none; }
+.logo-name { display:block; font-weight:700; letter-spacing:.12em; text-transform:uppercase; font-size:17px; line-height:1.1; }
+.logo-sub { display:block; font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--electric); }
+.nav-links { display:flex; align-items:center; gap:28px; list-style:none; font-size:15px; }
+.nav-links a { color:var(--white-70); }
+.nav-links a:hover { color:var(--white); text-decoration:none; }
+.btn { display:inline-flex; align-items:center; gap:8px; font:600 15px var(--sans); padding:13px 22px; border-radius:8px; border:1px solid var(--border-active); color:var(--white); background:transparent; cursor:pointer; transition:background .2s,border-color .2s; }
+.btn:hover { background:var(--electric-dim); text-decoration:none; }
+.btn.primary { background:var(--electric); color:var(--void); border-color:var(--electric); }
+.btn.primary:hover { background:#7fc3f1; }
+.nav-links .btn { padding:9px 16px; font-size:14px; color:var(--electric); }
+
+/* Hero */
+.hero { padding:110px 0 90px; background:radial-gradient(ellipse 70% 60% at 85% 10%, rgba(99,179,237,.10), transparent 60%); }
+.hero h1 { font-size:clamp(44px,7vw,84px); margin:28px 0 24px; max-width:920px; }
+.hero .lead { font-size:19px; }
+.hero-cta { display:flex; gap:14px; flex-wrap:wrap; margin:34px 0 0; }
+.langs { display:flex; flex-wrap:wrap; gap:8px; margin-top:40px; }
+.langs span { font-size:13px; color:var(--white-70); border:1px solid var(--border); background:var(--surface); padding:5px 12px; border-radius:999px; }
+.stats { display:grid; grid-template-columns:repeat(4,1fr); gap:1px; margin-top:64px; background:var(--border); border:1px solid var(--border); border-radius:14px; overflow:hidden; }
+.stat { background:var(--deep); padding:26px 24px; }
+.stat b { display:block; font-family:var(--serif); font-size:44px; font-weight:400; line-height:1; color:var(--white); }
+.stat b small { font-size:24px; color:var(--electric); }
+.stat span { display:block; margin-top:10px; font-size:14px; color:var(--white-70); }
+
+/* Try it */
+.panel { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:28px; margin-top:40px; }
+textarea { width:100%; min-height:96px; resize:vertical; font:400 20px/1.5 var(--sans); color:var(--white); background:var(--deep); border:1px solid var(--border); border-radius:12px; padding:16px 18px; outline:none; }
+textarea:focus { border-color:var(--border-active); box-shadow:0 0 0 4px var(--electric-glow); }
+.samples { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+.samples button { font:500 13px var(--sans); color:var(--white-70); background:transparent; border:1px solid var(--border); border-radius:999px; padding:7px 14px; cursor:pointer; }
+.samples button:hover, .samples button.on { color:var(--electric); border-color:var(--border-active); background:var(--electric-glow); }
+.out-head { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px; margin:28px 0 12px; }
+.out-head h3 { font-size:13px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--white-40); }
+.legend { font-size:13px; color:var(--white-40); }
+.legend i { font-style:normal; display:inline-block; padding:0 6px; margin:0 3px; border:1px dashed var(--amber); border-radius:4px; color:var(--amber); }
+.tokens { display:flex; flex-wrap:wrap; gap:6px; min-height:48px; font-size:20px; line-height:1.7; }
+.tok { padding:2px 9px; border-radius:7px; white-space:pre; border:1px solid; color:var(--white); }
+.tok.super { border-style:dashed; border-color:var(--amber) !important; box-shadow:0 0 0 1px var(--amber-dim); }
+.tok.unk { background:rgba(245,101,101,.15) !important; border-color:#F56565 !important; }
+.meters { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:24px; }
+.meter { background:var(--deep); border:1px solid var(--border); border-radius:12px; padding:16px 18px; }
+.meter b { display:block; font-size:28px; font-weight:600; }
+.meter span { font-size:13px; color:var(--white-40); }
+#status { font-size:14px; color:var(--white-40); margin-top:12px; }
+#status:empty { display:none; }
+
+/* Results */
+.chart { margin-top:44px; display:grid; gap:14px; }
+.row { display:grid; grid-template-columns:170px 1fr 70px; align-items:center; gap:18px; }
+.row .name { font-weight:500; line-height:1.3; }
+.row .name small { display:block; font-size:12px; color:var(--white-40); font-weight:400; }
+.bars { display:grid; gap:5px; }
+.bar { height:12px; border-radius:6px; }
+.bar.z { background:linear-gradient(90deg,var(--electric),#93cff5); }
+.bar.g { background:rgba(255,255,255,.14); }
+.row .save { text-align:right; font-weight:700; color:var(--success); font-variant-numeric:tabular-nums; }
+.key { display:flex; gap:22px; flex-wrap:wrap; font-size:14px; color:var(--white-70); margin-top:28px; }
+.key i { display:inline-block; width:22px; height:10px; border-radius:5px; vertical-align:middle; margin-right:8px; }
+.note { font-size:14px; color:var(--white-40); margin-top:24px; max-width:820px; }
+
+/* Cards */
+.grid3, .grid4 { display:grid; gap:18px; margin-top:44px; }
+.grid3 { grid-template-columns:repeat(3,1fr); }
+.grid4 { grid-template-columns:repeat(4,1fr); }
+.card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:28px; transition:border-color .2s; }
+.card:hover { border-color:var(--border-active); }
+.card .num { font-family:var(--serif); font-size:15px; color:var(--electric); }
+.card h3 { font-size:19px; font-weight:600; margin:12px 0 10px; }
+.card p { color:var(--white-70); font-size:15px; }
+.icon { width:44px; height:44px; border-radius:10px; display:grid; place-items:center; background:var(--electric-dim); color:var(--electric); }
+.icon svg { width:22px; height:22px; }
+.next { margin-top:28px; }
+.next li { list-style:none; display:flex; gap:14px; padding:18px 0; border-bottom:1px solid var(--border); color:var(--white-70); }
+.next li b { color:var(--white); font-weight:600; }
+.next li::before { content:"→"; color:var(--electric); }
+
+/* CTA + footer */
+.cta { background:linear-gradient(135deg, var(--surface-2), var(--surface)); border:1px solid var(--border-active); border-radius:20px; padding:56px; display:grid; grid-template-columns:1.4fr 1fr; gap:40px; align-items:center; }
+.cta h2 { margin-top:18px; }
+.cta .actions { display:flex; flex-direction:column; gap:12px; align-items:flex-start; }
+footer { border-top:1px solid var(--border); padding:44px 0 56px; color:var(--white-40); font-size:14px; }
+.foot { display:flex; justify-content:space-between; gap:24px; flex-wrap:wrap; align-items:flex-start; }
+.foot p { max-width:420px; margin-top:12px; }
+
+@media (max-width:860px) {
+  .nav-links li:not(:last-child) { display:none; }
+  .stats, .meters { grid-template-columns:repeat(2,1fr); }
+  .grid3, .grid4, .cta { grid-template-columns:1fr; }
+  .cta { padding:32px; }
+  .row { grid-template-columns:100px 1fr 52px; gap:10px; }
+  section { padding:72px 0; }
+}
+@media (max-width:560px) { .logo-sub { display:none; } .nav-links .btn { padding:8px 12px; } }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>How AI reads African languages</h1>
-  <p class="lead">AI does not read words. It reads <b>tokens</b>, small pieces of text. Fewer pieces means cheaper, faster and usually better understanding. Type anything and see how the ZiFutures tokenizer splits it.</p>
 
-  <div class="panel">
-    <textarea id="input" rows="3" placeholder="Type in any language…"></textarea>
-    <div class="samples" id="samples"></div>
-    <p id="status">Loading the tokenizers…</p>
-    <div id="rows" aria-live="polite"></div>
+<nav>
+  <div class="wrap nav-inner">
+    <a class="logo" href="https://zfutures.vercel.app/" aria-label="ZFutures home">
+      <svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M8 10 L32 10 L8 30 L32 30" stroke="#63B3ED" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 18 L34 22 L26 26" stroke="#63B3ED" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/></svg>
+      <span><span class="logo-name">ZFutures</span><span class="logo-sub">African Tokenizer</span></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#try">Try it</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#next">What's next</a></li>
+      <li><a class="btn" href="#contact">Work with us</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">ZFutures Research · African Language AI</span>
+    <h1>AI that reads African languages <em>as they are written.</em></h1>
+    <p class="lead">Before an AI can understand a sentence, it cuts the text into small pieces called tokens. Most AI tools learned to cut English. We built a tokenizer that learned to cut 14 African languages, so the same message costs less, fits more and keeps its meaning.</p>
+    <div class="hero-cta">
+      <a class="btn primary" href="#try">Try it with your own words</a>
+      <a class="btn" href="#results">See the results</a>
+    </div>
+    <div class="langs" aria-label="Languages covered">
+      <span>Kiswahili</span><span>isiZulu</span><span>isiXhosa</span><span>Sesotho</span><span>Setswana</span><span>Afrikaans</span><span>Chichewa</span><span>Kinyarwanda</span><span>Yoruba</span><span>Igbo</span><span>Hausa</span><span>Amharic</span><span>Somali</span><span>Wolof</span>
+    </div>
     <div class="stats">
-      <div class="stat"><b id="sChars">0</b><span>letters and spaces</span></div>
-      <div class="stat"><b id="sWords">0</b><span>words</span></div>
+      <div class="stat"><b>14</b><span>African languages in one tokenizer</span></div>
+      <div class="stat"><b>27<small>%</small></b><span>fewer tokens than GPT-4o's tokenizer (median across 14 languages)</span></div>
+      <div class="stat"><b>79<small>%</small></b><span>fewer tokens for Amharic</span></div>
+      <div class="stat"><b>0</b><span>words sent anywhere: it runs in your browser</span></div>
     </div>
   </div>
+</header>
 
-  <div class="panel">
-    <h2 style="margin-top:0">Same idea, different languages</h2>
-    <p class="muted small">Tokens needed for each sample sentence (fewer is better). Characters per token in brackets (higher is better).</p>
-    <table id="compare"><thead></thead><tbody></tbody></table>
+<section id="try">
+  <div class="wrap">
+    <span class="eyebrow">Live demo</span>
+    <h2>Type anything. <em>Watch it split.</em></h2>
+    <p class="lead">Every coloured box is one token. Fewer boxes means the AI does less work for the same meaning. Pick a language below or type your own sentence.</p>
+    <div class="panel">
+      <textarea id="input" aria-label="Text to split into tokens" placeholder="Type a sentence in any language…"></textarea>
+      <div class="samples" id="samples"></div>
+      <div class="out-head">
+        <h3>How the ZFutures tokenizer reads it</h3>
+        <span class="legend">· is a space &nbsp; <i>dashed</i> one token holding more than one word</span>
+      </div>
+      <div class="tokens" id="tokens" aria-live="polite"></div>
+      <p id="status">Loading the tokenizer…</p>
+      <div class="meters">
+        <div class="meter"><b id="mTokens">0</b><span>tokens</span></div>
+        <div class="meter"><b id="mWords">0</b><span>words</span></div>
+        <div class="meter"><b id="mTpw">–</b><span>tokens per word</span></div>
+        <div class="meter"><b id="mSuper">0</b><span>multi-word tokens</span></div>
+      </div>
+    </div>
   </div>
+</section>
 
-  <div class="panel small">
-    <h3 style="margin-top:0">Why this matters</h3>
-    <p>Many popular AI tools were trained mostly on English. When they meet isiZulu, Chichewa or Yoruba they can break words into many tiny pieces. That makes answers cost more, fit less text, and understand less. Tokenizers trained on African languages keep common words, word-parts and even short phrases whole.</p>
-    <p>For a safety app used by young people in Johannesburg, this is the difference between an AI that understands how they actually write, mixing isiZulu, Sesotho and English, and one that doesn't.</p>
+<section id="results">
+  <div class="wrap">
+    <span class="eyebrow">Results</span>
+    <h2>Fewer tokens in <em>every language we tested.</em></h2>
+    <p class="lead">We measured both tokenizers on a million characters of real text per language, text the tokenizer never saw while learning. GPT-4o's tokenizer is set to 100%. The shorter the blue bar, the less it costs to process the same text.</p>
+    <div class="chart" id="chart"></div>
+    <div class="key">
+      <span><i style="background:linear-gradient(90deg,#63B3ED,#93cff5)"></i>ZFutures tokenizer</span>
+      <span><i style="background:rgba(255,255,255,.14)"></i>GPT-4o tokenizer (o200k)</span>
+      <span style="color:var(--success)">Green: tokens saved</span>
+    </div>
+    <p class="note">Measured on 2 December 2026, in tokens per word. Our tokenizer has 50,000 pieces made only for these 14 languages; GPT-4o's has about 200,000, shared across the world's languages. The full table, including a plain tokenizer of the same size as ours, is in <a href="results.csv">results.csv</a>.</p>
   </div>
+</section>
 
-  <footer>
-    <b>ZiFutures SuperBPE</b> by Zione Kamtambe. Trained on 14 African languages, 50,000 tokens.
-    Code and method: <a href="https://github.com/ZiFutures/superbpe-african-tokenizer">github.com/ZiFutures/superbpe-african-tokenizer</a>.
-    Encoding uses a shortest-path method we learned from Team Bangweulu's competition-winning tokenizer. Nothing you type leaves this page.
-  </footer>
-</div>
+<section id="why">
+  <div class="wrap">
+    <span class="eyebrow">Why it matters</span>
+    <h2>Language is <em>infrastructure.</em></h2>
+    <p class="lead">African languages pay a hidden tax in today's AI. The same sentence is cut into more pieces than its English translation, and every extra piece costs money, space and understanding.</p>
+    <div class="grid3">
+      <div class="card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 6.5v11M14.8 9.2c-.4-1-1.4-1.5-2.8-1.5-1.6 0-2.7.8-2.7 2s1 1.7 2.7 2.1 2.9.9 2.9 2.2-1.2 2.1-2.9 2.1c-1.5 0-2.6-.6-3-1.7"/></svg></div>
+        <h3>Lower cost</h3>
+        <p>AI services charge per token. Fewer tokens for the same message means a chatbot, helpline or advice service can reach more people on the same budget.</p>
+      </div>
+      <div class="card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div>
+        <h3>More context</h3>
+        <p>An AI can only hold a fixed number of tokens at once. Efficient tokens let it read a longer document or remember more of a conversation.</p>
+      </div>
+      <div class="card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a6 6 0 0 0-3.5 10.9V17h7v-3.1A6 6 0 0 0 12 3zM9.5 21h5"/></svg></div>
+        <h3>Better understanding</h3>
+        <p>Pieces that follow real words and word-parts carry meaning. Text chopped into fragments is harder for any model to learn from and to get right.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <span class="eyebrow">How we built it</span>
+    <h2>Four steps, <em>done carefully.</em></h2>
+    <div class="grid4">
+      <div class="card"><span class="num">01</span><h3>Permitted data only</h3><p>Web text, encyclopedia articles, translations and a public newspaper, all from sources that allow this use. Text whose owners forbid text mining is left out, even when it is easy to get.</p></div>
+      <div class="card"><span class="num">02</span><h3>Thorough cleaning</h3><p>Text in the wrong language, low-quality pages, duplicates and website menus repeated on every page are removed. Each language gets an equal share, so large languages don't drown out small ones.</p></div>
+      <div class="card"><span class="num">03</span><h3>Two-stage learning</h3><p>First it learns word-parts. Then it learns common phrases that cross spaces, like "van die" in Afrikaans or "ma ọ bụ" in Igbo, as single tokens.</p></div>
+      <div class="card"><span class="num">04</span><h3>Fewest-token encoding</h3><p>For any text, it searches for the split that needs the fewest tokens, so a sentence is never cut into more pieces than necessary.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="next">
+  <div class="wrap">
+    <span class="eyebrow">Roadmap</span>
+    <h2>What we're <em>building next.</em></h2>
+    <ul class="next">
+      <li><span><b>25 languages.</b> Adding Oromo, Malagasy, Shona, Tigrinya, Kirundi, Luganda, Lingala, Twi, Ewe, Sepedi and Xitsonga, each with enough text to serve it well.</span></li>
+      <li><span><b>Tone-marked writing.</b> Yoruba and Igbo written with full tone marks still split into small pieces, because most text online leaves them out. Carefully written text deserves the same care.</span></li>
+      <li><span><b>Proof in real tasks.</b> Measuring what fewer tokens means for translation, question answering and content safety.</span></li>
+      <li><span><b>Open release.</b> Publishing the tokenizer openly so African developers and organizations can build on it.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <div class="cta">
+      <div>
+        <span class="eyebrow">Work with ZFutures</span>
+        <h2>Building AI for people who speak <em>African languages?</em></h2>
+        <p class="lead">ZFutures designs and builds intelligence systems for organizations across Africa, from first digital system to production AI. Tell us what you are building.</p>
+      </div>
+      <div class="actions">
+        <a class="btn primary" href="mailto:ZFutures@outlook.com?subject=African%20language%20AI">Email ZFutures@outlook.com</a>
+        <a class="btn" href="https://zfutures.vercel.app/">Visit ZFutures</a>
+        <a class="btn" href="https://github.com/ZiFutures/superbpe-african-tokenizer">Read the code on GitHub</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <a class="logo" href="https://zfutures.vercel.app/">
+        <svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M8 10 L32 10 L8 30 L32 30" stroke="#63B3ED" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 18 L34 22 L26 26" stroke="#63B3ED" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/></svg>
+        <span><span class="logo-name">ZFutures</span><span class="logo-sub">Intelligence &amp; Systems Company</span></span>
+      </a>
+      <p>Not consultants. Builders. Nothing you type on this page leaves your browser.</p>
+    </div>
+    <div>© 2026 ZFutures · <a href="mailto:ZFutures@outlook.com">ZFutures@outlook.com</a></div>
+  </div>
+</footer>
 
 <script src="tokenizer.js"></script>
 <script>
 const SAMPLES = [
-  ["English", "Good morning, how are you today?"],
-  ["isiZulu", "Sawubona, unjani namuhla?"],
-  ["isiZulu 2", "Ngiyabonga kakhulu ngosizo lwakho."],
-  ["isiXhosa", "Molo, unjani namhlanje?"],
-  ["Afrikaans", "Goeie môre, hoe gaan dit met jou vandag?"],
-  ["Sesotho", "Dumela, o phela jwang?"],
-  ["Setswana", "Dumela, o tsogile jang?"],
+  ["isiZulu", "Ngiyabonga kakhulu ngosizo lwakho."],
+  ["Kiswahili", "Habari za asubuhi, rafiki yangu."],
   ["Chichewa", "Mwadzuka bwanji, mzanga?"],
   ["Kinyarwanda", "Mwaramutse, amakuru yawe?"],
-  ["Kiswahili", "Habari za asubuhi, rafiki yangu."],
+  ["Sesotho", "Dumela, o phela jwang?"],
+  ["Setswana", "Dumela, o tsogile jang?"],
+  ["isiXhosa", "Molo, unjani namhlanje?"],
+  ["Afrikaans", "Goeie môre, hoe gaan dit met jou vandag?"],
   ["Yoruba", "Ẹ káàárọ̀, ṣé dáadáa ni?"],
   ["Hausa", "Ina kwana, yaya lafiya?"],
   ["Amharic", "ሰላም፣ እንዴት ነህ?"],
-  ["Mixed (Joburg)", "Eish, this data is too expensive, ngizothenga more kusasa."],
+  ["isiZulu + English", "Eish, this data is too expensive, ngizothenga more kusasa."],
+  ["English", "Good morning, how are you today?"],
 ];
-// The ZiFutures tokenizer: outputs/tokenizers/superbpe/vocab.json from scripts/run_full.py (14 languages).
-const TOKENIZERS = [
-  { name: "ZiFutures SuperBPE", urls: ["zifutures-tokenizer.json"] },
-];
-const COLOURS = ["#dbeafe", "#dcfce7", "#fef3c7", "#fce7f3", "#ede9fe", "#ccfbf1", "#ffedd5"];
-const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const nChars = (t) => [...t.normalize("NFC")].length;
-let toks = [];
 
-async function load(t) {
-  for (const url of t.urls) {
-    try { const r = await fetch(url); if (r.ok) return Tokenizer.fromJSON(await r.json(), t.name); } catch {}
-  }
-  return null;
-}
+// Tokens per word on held-out text (results.csv, 2 Dec 2026): [language, where it is spoken, ZFutures, GPT-4o].
+const RESULTS = [
+  ["Amharic", "Ethiopia", 1.895, 8.951], ["Sesotho", "Lesotho, South Africa", 1.102, 1.675],
+  ["Setswana", "Botswana, South Africa", 1.118, 1.662], ["Igbo", "Nigeria", 1.147, 1.690],
+  ["Yoruba", "Nigeria, Benin", 1.140, 1.616], ["Chichewa", "Malawi, Zambia", 1.623, 2.255],
+  ["Kinyarwanda", "Rwanda", 1.589, 2.186], ["isiZulu", "South Africa", 1.992, 2.735],
+  ["Hausa", "Nigeria, Niger, Ghana", 1.222, 1.649], ["isiXhosa", "South Africa", 1.946, 2.564],
+  ["Somali", "Somalia, Ethiopia, Kenya", 1.467, 1.909], ["Kiswahili", "East Africa", 1.446, 1.872],
+  ["Wolof", "Senegal, The Gambia", 1.611, 1.983], ["Afrikaans", "South Africa, Namibia", 1.454, 1.673],
+];
+
+const HUES = [205, 150, 35, 280, 335, 175];
+const MULTI = /[\p{L}\p{M}]\s+[\p{L}\p{M}]/u;
+const $ = (id) => document.getElementById(id);
+let tk = null;
 
 function render() {
   const text = $("input").value;
-  const chars = nChars(text);
-  const results = toks.map((tk) => ({ tk, tokens: text ? tk.encode(text) : [] }));
-  const best = Math.min(...results.map((r) => r.tokens.length));
-  $("rows").innerHTML = "";
-  for (const { tk, tokens } of results) {
-    const row = document.createElement("div");
-    row.className = "tk-row";
-    const ratio = tokens.length ? (chars / tokens.length).toFixed(2) : "–";
-    row.innerHTML = `<h3>${esc(tk.name)}</h3><p class="sum"><span class="${text && tokens.length === best && results.length > 1 ? "win" : ""}">${tokens.length} tokens</span> · ${ratio} characters per token</p>`;
-    const box = document.createElement("div");
-    box.className = "tokens";
-    tokens.forEach((t, i) => {
-      const s = document.createElement("span");
-      s.className = "tok" + (t.unknown ? " unk" : "");
-      s.style.background = COLOURS[i % COLOURS.length];
-      s.textContent = t.surface.replace(/ /g, "·");
-      s.title = t.unknown ? "Not in the vocabulary" : "Token #" + t.id;
-      box.appendChild(s);
-    });
-    row.appendChild(box);
-    $("rows").appendChild(row);
-  }
-  $("sChars").textContent = chars;
-  $("sWords").textContent = text.trim() ? text.trim().split(/\s+/).length : 0;
+  const tokens = tk && text ? tk.encode(text) : [];
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+  let supers = 0;
+  const box = $("tokens");
+  box.innerHTML = "";
+  tokens.forEach((t, i) => {
+    const s = document.createElement("span");
+    const h = HUES[i % HUES.length];
+    const multi = MULTI.test(t.surface);
+    if (multi) supers++;
+    s.className = "tok" + (multi ? " super" : "") + (t.unknown ? " unk" : "");
+    s.style.background = `hsla(${h},70%,60%,.16)`;
+    s.style.borderColor = `hsla(${h},70%,65%,.45)`;
+    s.textContent = t.surface.replace(/ /g, "·");
+    s.title = t.unknown ? "Not in the vocabulary" : multi ? "One token, more than one word" : "Token " + t.id;
+    box.appendChild(s);
+  });
+  $("mTokens").textContent = tokens.length;
+  $("mWords").textContent = words;
+  $("mTpw").textContent = words ? (tokens.length / words).toFixed(2) : "–";
+  $("mSuper").textContent = supers;
 }
 
-function compare() {
-  document.querySelector("#compare thead").innerHTML =
-    `<tr><th>Language</th><th>Sentence</th>${toks.map((t) => `<th class="num">${esc(t.name)}</th>`).join("")}</tr>`;
-  document.querySelector("#compare tbody").innerHTML = SAMPLES.map(([lang, s]) => {
-    const counts = toks.map((t) => t.encode(s).length);
-    const best = Math.min(...counts);
-    return `<tr><td>${lang}</td><td>${esc(s)}</td>${counts.map((n) =>
-      `<td class="num"><span class="${counts.length > 1 && n === best ? "win" : ""}">${n}</span> <span class="muted">(${(nChars(s) / n).toFixed(2)})</span></td>`).join("")}</tr>`;
+function chart() {
+  $("chart").innerHTML = RESULTS.map(([name, where, z, g]) => {
+    const pct = (z / g) * 100;
+    return `<div class="row">
+      <div class="name">${name}<small>${where}</small></div>
+      <div class="bars" role="img" aria-label="${name}: ${z} tokens per word with ZFutures, ${g} with GPT-4o's tokenizer">
+        <div class="bar z" style="width:${pct.toFixed(1)}%"></div>
+        <div class="bar g" style="width:100%"></div>
+      </div>
+      <div class="save">−${(100 - pct).toFixed(0)}%</div>
+    </div>`;
   }).join("");
 }
 
 (async () => {
+  chart();
   SAMPLES.forEach(([lang, s]) => {
     const b = document.createElement("button");
     b.textContent = lang;
-    b.onclick = () => { $("input").value = s; render(); };
+    b.onclick = () => {
+      document.querySelectorAll(".samples button").forEach((x) => x.classList.remove("on"));
+      b.classList.add("on");
+      $("input").value = s;
+      render();
+    };
     $("samples").appendChild(b);
   });
-  toks = (await Promise.all(TOKENIZERS.map(load))).filter(Boolean);
-  if (!toks.length) {
-    $("status").textContent = "The tokenizer file is missing: put zifutures-tokenizer.json (outputs/tokenizers/superbpe/vocab.json) next to this page.";
+  try {
+    const r = await fetch("zfutures-tokenizer.json");
+    tk = Tokenizer.fromJSON(await r.json(), "ZFutures");
+    $("status").textContent = "";
+  } catch {
+    $("status").textContent = "The tokenizer could not be loaded. Please refresh the page.";
     return;
   }
-  $("status").textContent = "Each coloured box is one token. · marks a space.";
-  $("input").addEventListener("input", render);
-  $("input").value = SAMPLES[1][1];
-  render(); compare();
+  $("input").addEventListener("input", () => {
+    document.querySelectorAll(".samples button").forEach((x) => x.classList.remove("on"));
+    render();
+  });
+  $("samples").firstChild.click();
 })();
 </script>
 </body>

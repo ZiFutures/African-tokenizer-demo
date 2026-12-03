@@ -1,43 +1,23 @@
-# How AI reads African languages
+# ZFutures African Tokenizer: live demo
 
-A one-page demo of the **ZiFutures SuperBPE tokenizer** (14 African languages, 50,000 tokens). Code and method: https://github.com/ZiFutures/superbpe-african-tokenizer
+AI that reads African languages as they are written. A tokenizer built by ZFutures for 14 African languages: Kiswahili, isiZulu, isiXhosa, Sesotho, Setswana, Afrikaans, Chichewa, Kinyarwanda, Yoruba, Igbo, Hausa, Amharic, Somali and Wolof.
 
-Type a sentence and see how it is split into tokens, plus a table across sample sentences in 13 languages and a mixed Joburg one. Everything runs in the browser; nothing typed leaves the page.
+On held-out text it needs a median of 27% fewer tokens than GPT-4o's tokenizer, and 79% fewer for Amharic. Type any sentence and watch it split. Everything runs in the browser; nothing typed leaves the page.
+
+Live: https://zifutures.github.io/African-tokenizer-demo/
+Code: https://github.com/ZiFutures/superbpe-african-tokenizer
+ZFutures: https://zfutures.vercel.app
 
 ## Files
 
 - `index.html`: the page.
-- `tokenizer.js`: the shortest-path encoder (finds the fewest tokens that spell the text).
-- `zifutures-tokenizer.json`: the tokenizer (`outputs/tokenizers/superbpe/vocab.json` from `scripts/run_full.py`).
-- `fertility.csv`: the full results table.
-- `docs/review-of-my-tokenizer.md`: review notes and what was fixed.
-- `SHOWCASE.md`: the talk-through.
+- `tokenizer.js`: the encoder (finds the fewest tokens that spell the text).
+- `zfutures-tokenizer.json`: the tokenizer, 50,000 tokens.
+- `results.csv`: results for all 14 languages.
+- `SHOWCASE.md`: the talk-through for presenting it.
 
-## Run it on your laptop
+## Update the tokenizer
 
-```
-cd C:\Users\EDGI\african-tokenizer-demo
-npx serve .
-```
+After a new training run, copy `outputs/tokenizers/superbpe/vocab.json` from the code repo over `zfutures-tokenizer.json`, and update the numbers in `results.csv` and in `index.html` (`RESULTS`).
 
-Then open the address it prints.
-
-## Put it on GitHub
-
-Create an empty repo under ZiFutures (for example `african-tokenizer-demo`), then:
-
-```
-cd C:\Users\EDGI\african-tokenizer-demo
-git init
-git add .
-git commit -m "Demo page for the ZiFutures SuperBPE tokenizer, 14 languages"
-git branch -M main
-git remote add origin https://github.com/ZiFutures/african-tokenizer-demo.git
-git push -u origin main
-```
-
-## Put it online (any one)
-
-- **GitHub Pages**: repo Settings > Pages, branch `main`, folder `/ (root)`.
-- **Netlify**: drag the folder onto https://app.netlify.com/drop.
-- **Vercel**: Add New > Project, import the repo, Framework "Other", no build command.
+© 2026 ZFutures. Intelligence & Systems Company. ZFutures@outlook.com
